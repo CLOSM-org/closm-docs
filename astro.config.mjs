@@ -5,6 +5,10 @@ import starlightAutoSidebar from 'starlight-auto-sidebar';
 
 export default defineConfig({
   site: 'https://docs.closm.llc',
+  server: {
+    port: 6300,
+    host: true,
+  },
   integrations: [
     starlight({
       title: {
