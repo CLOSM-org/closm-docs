@@ -15,7 +15,7 @@
     "@fontsource-variable/inter": "^5.2.8",
     "@fontsource-variable/noto-sans-jp": "^5.2.10",
     "astro": "^5.16.15",
-    "sharp": "^0.34.5",
+    "sharp": "^0.35.5",
     "starlight-auto-sidebar": "^0.1.4",
     "starlight-ion-theme": "^2.3.3",
     "starlight-theme-nova": "^0.11.5"
