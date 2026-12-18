@@ -5,6 +5,7 @@ import starlightAutoSidebar from 'starlight-auto-sidebar';
 
 export default defineConfig({
   site: 'https://docs.closm.llc',
+  compressHTML: true,
   server: {
     port: 6300,
     host: true,
@@ -29,7 +30,7 @@ export default defineConfig({
       sidebar: [
         {
           label: 'CLOSM i',
-          autogenerate: { directory: 'i' },
+          items: [{ autogenerate: { directory: 'i' } }],
         },
       ],
       plugins: [starlightAutoSidebar(), starlightThemeNova()],
