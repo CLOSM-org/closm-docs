@@ -17,7 +17,7 @@ pnpm build      # Production build
 | Category | Tool |
 |----------|------|
 | Framework | [Starlight](https://starlight.astro.build/) (Astro) |
-| Theme | [Ion](https://github.com/HiDeoo/starlight-ion-theme) |
+| Theme | [Nova](https://github.com/ocavue/starlight-theme-nova) |
 | Search | Pagefind |
 | Hosting | AWS S3 + CloudFront |
 | CI/CD | GitHub Actions |
