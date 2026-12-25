@@ -77,6 +77,8 @@ export default defineConfig({
 
 ### src/content.config.ts
 
+最小の形。このリポの実物は、`CLAUDE.md` を読み込まないように `docsLoader()` の代わりに `glob()` を使う。
+
 ```typescript
 import { docsLoader, docsSchema } from '@astrojs/starlight/loaders';
 import { autoSidebarLoader } from 'starlight-auto-sidebar/loader';

@@ -8,7 +8,7 @@ CLOSM のドキュメントポータル。複数プロダクトのドキュメ�
 
 ```bash
 pnpm install    # Install dependencies
-pnpm dev        # Start dev server (http://localhost:4321)
+pnpm dev        # Start dev server (http://localhost:6300)
 pnpm build      # Production build
 ```
 
@@ -26,11 +26,11 @@ pnpm build      # Production build
 
 ```
 closm-docs/
-├── .github/workflows/deploy.yml   # CI/CD pipeline
+├── .github/workflows/             # ci.yml (pull requests), deploy.yml (main)
 ├── infrastructure/                # AWS config templates
-│   ├── cloudfront/url-rewrite.js  # CloudFront Function
-│   ├── iam/deploy-policy.json     # IAM policy reference
-│   └── s3/bucket-policy.json      # S3 policy reference
+│   ├── cloudfront/                # CloudFront Function, security headers
+│   ├── iam/                       # Deploy role policies
+│   └── s3/bucket-policy.json      # S3 bucket policy
 ├── src/
 │   ├── content/docs/              # Documentation content
 │   │   ├── index.md               # Portal (English)

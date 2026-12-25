@@ -2,33 +2,29 @@
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "CloudFrontListPermissions",
+      "Sid": "ListBucket",
       "Effect": "Allow",
-      "Action": [
-        "cloudfront:ListDistributions",
-        "cloudfront:ListStreamingDistributions"
-      ],
-      "Resource": "*"
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::<BUCKET_NAME>"
     },
     {
-      "Sid": "S3AndCloudFrontDeployPermissions",
+      "Sid": "Objects",
       "Effect": "Allow",
       "Action": [
         "s3:PutObject",
         "s3:GetObject",
-        "s3:DeleteObject",
-        "s3:ListBucket",
-        "cloudfront:GetDistribution",
-        "cloudfront:GetDistributionConfig",
-        "cloudfront:ListInvalidations",
-        "cloudfront:GetInvalidation",
-        "cloudfront:CreateInvalidation"
+        "s3:DeleteObject"
       ],
-      "Resource": [
-        "arn:aws:s3:::closm-docs-prod/*",
-        "arn:aws:s3:::closm-docs-prod",
-        "arn:aws:cloudfront::448070627661:distribution/EADR14ROCZOLB"
-      ]
+      "Resource": "arn:aws:s3:::<BUCKET_NAME>/*"
+    },
+    {
+      "Sid": "Invalidate",
+      "Effect": "Allow",
+      "Action": [
+        "cloudfront:CreateInvalidation",
+        "cloudfront:GetInvalidation"
+      ],
+      "Resource": "arn:aws:cloudfront::<AWS_ACCOUNT_ID>:distribution/<DISTRIBUTION_ID>"
     }
   ]
 }

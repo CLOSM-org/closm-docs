@@ -5,10 +5,10 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "find src/content -name 'CLAUDE.md' -delete 2>/dev/null; true",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "test": "node --test infrastructure/cloudfront/url-rewrite.test.mjs"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.3",
