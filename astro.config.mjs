@@ -9,7 +9,6 @@ export default defineConfig({
   compressHTML: true,
   server: {
     port: 6300,
-    host: true,
   },
   integrations: [
     starlight({

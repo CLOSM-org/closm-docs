@@ -4,24 +4,31 @@ on:
   push:
     branches: [main]
 
+# 並列に走ると S3 の上で新旧のビルドが混ざるので、走っている 1 本は止めず、次は待たせる
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
     permissions:
       id-token: write
       contents: read
+    env:
+      BUCKET: s3://${{ secrets.AWS_S3_BUCKET_NAME }}
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 10
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
@@ -33,28 +40,26 @@ jobs:
         run: pnpm build
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: arn:aws:iam::448070627661:role/closm-docs-deploy
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ secrets.AWS_REGION }}
 
-      - name: Sync static assets to S3 (long cache)
+      # 新しい HTML が指す先を先に置く。名前にハッシュが入るのは _astro/ だけ
+      - name: Upload hashed assets (1 year cache)
         run: |
-          aws s3 sync ./dist s3://${{ secrets.AWS_S3_BUCKET_NAME }} \
-            --cache-control "max-age=31536000,public" \
-            --exclude "*.html" \
-            --exclude "*.xml" \
-            --exclude "*.json"
+          aws s3 cp ./dist/_astro "$BUCKET/_astro" --recursive --only-show-errors \
+            --cache-control "public, max-age=31536000, immutable"
 
-      - name: Sync HTML/XML/JSON to S3 (no cache)
+      - name: Upload everything else (revalidate every time)
         run: |
-          aws s3 sync ./dist s3://${{ secrets.AWS_S3_BUCKET_NAME }} \
-            --delete \
-            --cache-control "no-cache,no-store,must-revalidate" \
-            --exclude "*" \
-            --include "*.html" \
-            --include "*.xml" \
-            --include "*.json"
+          aws s3 cp ./dist "$BUCKET" --recursive --only-show-errors \
+            --exclude "_astro/*" \
+            --cache-control "public, max-age=0, must-revalidate"
+
+      # 上で全部置いた後なので、ここは消すだけ（--size-only で置き直しを止め、Cache-Control を守る）
+      - name: Delete files that are no longer in the build
+        run: aws s3 sync ./dist "$BUCKET" --delete --size-only
 
       - name: Invalidate CloudFront cache
         run: |

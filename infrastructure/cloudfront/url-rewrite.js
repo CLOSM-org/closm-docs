@@ -1,43 +1,56 @@
 /**
  * CloudFront Function: URL Rewrite for Static Sites
  *
- * Rewrites URLs to add index.html for directory-style routes.
- * Required because CloudFront + OAC doesn't support S3 index document feature.
+ * CloudFront + OAC doesn't support the S3 index document feature, so
+ * directory-style routes are mapped to index.html here. URLs without the
+ * trailing slash are redirected, so that each page has one canonical URL.
  *
- * Examples:
- *   /about     -> /about/index.html
- *   /about/    -> /about/index.html
- *   /          -> /index.html (handled by DefaultRootObject)
- *   /style.css -> /style.css (unchanged)
+ *   /about/      -> /about/index.html (rewrite)
+ *   /about?a=1   -> 301 /about/?a=1
+ *   /style.css   -> unchanged
+ *   /            -> unchanged (handled by DefaultRootObject)
  *
  * Function Name: closm-docs-url-rewrite
  * Runtime: cloudfront-js-2.0
+ * Test: pnpm test
  */
 function handler(event) {
     var request = event.request;
     var uri = request.uri;
 
-    // Root path is handled by DefaultRootObject setting
     if (uri === '/') {
         return request;
     }
 
-    // Check if URI has a file extension (contains dot after last slash)
-    var lastSlashIndex = uri.lastIndexOf('/');
-    var afterSlash = uri.substring(lastSlashIndex + 1);
-    if (afterSlash.includes('.')) {
-        // Has extension, return as-is (e.g., /style.css, /image.png)
+    if (uri.endsWith('/')) {
+        request.uri = uri + 'index.html';
         return request;
     }
 
-    // Add index.html for directory-style URLs
-    if (uri.endsWith('/')) {
-        // /about/ -> /about/index.html
-        request.uri = uri + 'index.html';
-    } else {
-        // /about -> /about/index.html
-        request.uri = uri + '/index.html';
+    // An extension starts with a letter, so /v1.0 is a page and /style.css is a file
+    if (/\.[a-z][a-z0-9_]*$/i.test(uri)) {
+        return request;
     }
 
-    return request;
+    // The host is spelled out because "Location: //example.com/" would leave this site
+    return {
+        statusCode: 301,
+        statusDescription: 'Moved Permanently',
+        headers: {
+            location: {
+                value: 'https://' + request.headers.host.value + uri + '/' + toQueryString(request.querystring)
+            }
+        }
+    };
+}
+
+function toQueryString(querystring) {
+    var pairs = [];
+    Object.keys(querystring).forEach(function (key) {
+        var param = querystring[key];
+        (param.multiValue || [param]).forEach(function (item) {
+            pairs.push(key + '=' + item.value);
+        });
+    });
+    return pairs.length ? '?' + pairs.join('&') : '';
 }
